@@ -1,0 +1,275 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   «ПОМОЛ» — дизайн-система пекарни «Мельница»
+   Единственный источник правды по цвету, ритму и моушну.
+   Весь CSS проекта живёт здесь + в Tailwind-утилитах. Больше
+   никаких инлайновых стилей и styled-* — один подход.
+   ============================================================ */
+
+:root {
+  /* --- Палитра. Чистых #000/#FFF в проекте нет ---
+     Каждый цвет задан дважды:
+       *-rgb — сырые каналы, из них Tailwind собирает rgb(... / <alpha-value>),
+               иначе классы вида bg-dough/45 молча не работают;
+       обычная переменная — готовый hex для CSS-градиентов, SVG и three.js. */
+  --flour-rgb: 247 243 236;
+  --dough-rgb: 232 220 200;
+  --crust-rgb: 184 115 51;
+  --rye-rgb: 107 74 47;
+  --char-rgb: 36 28 22;
+  --wheat-rgb: 217 164 65;
+
+  --flour: rgb(var(--flour-rgb));
+  --dough: rgb(var(--dough-rgb));
+  --crust: rgb(var(--crust-rgb));
+  --rye: rgb(var(--rye-rgb));
+  --char: rgb(var(--char-rgb));
+  --wheat: rgb(var(--wheat-rgb));
+
+  /* Производные: только затемнения/осветления базовых, не «случайные цвета» */
+  --flour-veil: rgb(var(--flour-rgb) / 0.72);
+  --char-veil: rgb(var(--char-rgb) / 0.72);
+  --rye-line: rgb(var(--rye-rgb) / 0.18);
+  --flour-line: rgb(var(--flour-rgb) / 0.16);
+
+  /* --- Типографика. Три роли, читаемые с трёх метров --- */
+  --font-display: var(--font-playfair), 'Playfair Display', Georgia, serif;
+  --font-body: var(--font-manrope), 'Manrope', system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), 'JetBrains Mono', ui-monospace, monospace;
+
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --step-1: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --step-2: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
+  --step-3: clamp(2.25rem, 1.6rem + 3.2vw, 4.5rem);
+  --step-4: clamp(3rem, 1.5rem + 9vw, 9rem); /* H1 по спеке */
+
+  /* --- Ритм. Щедрые паузы между секциями --- */
+  --gutter: clamp(1.25rem, 4vw, 4.5rem);
+  --space-section: clamp(6rem, 14vh, 12rem);
+  --space-block: clamp(2.5rem, 6vw, 6rem);
+
+  /* --- Моушн. Одна кривая на весь сайт --- */
+  --ease-mill: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-micro: 200ms;
+  --dur-enter: 700ms;
+  --dur-scene: 1200ms;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    /* Lenis управляет скроллом сам; нативный smooth выключен, чтобы не конфликтовало */
+    scroll-behavior: auto;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--flour);
+    color: var(--rye);
+    font-family: var(--font-body);
+    font-size: var(--step-0);
+    line-height: 1.65;
+    font-feature-settings: 'kern' 1, 'liga' 1;
+    text-rendering: optimizeLegibility;
+    /* Именно clip, а не hidden: hidden на body создаёт скролл-контейнер,
+       из-за которого position:fixed у ScrollTrigger.pin перестаёт работать
+       и горизонтальный трек на главной рассыпается. clip режет так же,
+       но контейнер не заводит. */
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    font-kerning: normal;
+    font-feature-settings: 'kern' 1, 'liga' 1, 'onum' 1;
+    text-wrap: balance;
+    color: var(--char);
+  }
+
+  p {
+    text-wrap: pretty;
+    max-width: 68ch;
+  }
+
+  /* Видимый фокус — обязателен, но в языке бренда */
+  :focus-visible {
+    outline: 2px solid var(--crust);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--wheat);
+    color: var(--char);
+  }
+
+  /* Прячем системный курсор только там, где реально работает свой */
+  @media (hover: hover) and (pointer: fine) {
+    html.has-custom-cursor,
+    html.has-custom-cursor * {
+      cursor: none !important;
+    }
+  }
+}
+
+@layer components {
+  .shell {
+    width: 100%;
+    max-width: 84rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section {
+    padding-block: var(--space-section);
+  }
+
+  /* Акцидентный лейбл: моно, капс, широкий трекинг */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--step--1);
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  /* Типо-роли заголовков. Размер живёт здесь, а не в разметке. */
+  .t-hero {
+    font-size: var(--step-4);
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+  }
+  .t-section {
+    font-size: var(--step-3);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+  }
+  .t-sub {
+    font-size: var(--step-2);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+  .t-lead {
+    font-size: var(--step-1);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  .price {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .rule {
+    height: 1px;
+    background: var(--rye-line);
+    transform-origin: left center;
+  }
+
+  /* Маска для построчного reveal текста */
+  .line-mask {
+    display: block;
+    overflow: hidden;
+    padding-block: 0.06em; /* чтобы не срезало выносные элементы кириллицы */
+  }
+
+  /* Бесшовная лента отзывов: контент продублирован, сдвиг ровно на половину */
+  .marquee-col {
+    animation: melnitsa-marquee 46s linear infinite;
+    will-change: transform;
+  }
+  .marquee-col:hover,
+  .marquee-col:focus-within {
+    animation-play-state: paused;
+  }
+
+  @keyframes melnitsa-marquee {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(0, -50%, 0);
+    }
+  }
+
+  .on-char {
+    background: var(--char);
+    color: var(--dough);
+  }
+  .on-char h1,
+  .on-char h2,
+  .on-char h3 {
+    color: var(--flour);
+  }
+  .on-char .rule {
+    background: var(--flour-line);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* clip-path раскрытие изображений */
+  .clip-hidden {
+    clip-path: inset(0 0 100% 0);
+  }
+  .clip-shown {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ============================================================
+   prefers-reduced-motion — не «уменьшаем», а полностью
+   схлопываем сцены в валидные статичные состояния.
+   Элементы, которые появляются анимацией, принудительно
+   показываются, чтобы контент не остался невидимым.
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal],
+  [data-reveal] > * {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .no-motion-hide {
+    display: none !important;
+  }
+}

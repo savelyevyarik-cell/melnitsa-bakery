@@ -9,7 +9,7 @@ import { Preloader } from '@/components/Preloader';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import { TransitionProvider } from '@/components/Transition';
 import { BUSINESS } from '@/lib/data';
-import { bakeryJsonLd, SITE_URL } from '@/lib/seo';
+import { bakeryJsonLd, INDEXABLE, SITE_URL } from '@/lib/seo';
 
 /* Три роли, три разных шрифта. Кириллица подключена явно у каждого. */
 const playfair = Playfair_Display({
@@ -50,7 +50,11 @@ export const metadata: Metadata = {
     'пряники с росписью',
     'Мельница пекарня',
   ],
-  robots: { index: true, follow: true },
+  // Дочерние страницы своё robots не задают, поэтому наследуют это значение —
+  // один флаг закрывает от индексации все шесть страниц сразу.
+  robots: INDEXABLE
+    ? { index: true, follow: true }
+    : { index: false, follow: false, nocache: true },
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },

@@ -4,6 +4,18 @@ import { BUSINESS } from './data';
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') ?? BUSINESS.siteHref;
 
+/**
+ * Индексация выключена по умолчанию и включается ровно одной переменной:
+ * NEXT_PUBLIC_ALLOW_INDEXING=true.
+ *
+ * Почему так: на сайте настоящее название пекарни, её адрес, телефон и отзывы
+ * с именами реальных людей, а часть цен считана с ценников на фото и не
+ * подтверждена. Пока это портфолийный концепт без согласия заказчика,
+ * в поиске ему делать нечего — клиент пекарни не должен находить его вместо
+ * настоящих контактов и отправлять заявку в форму, которая ничего не отправляет.
+ */
+export const INDEXABLE = process.env.NEXT_PUBLIC_ALLOW_INDEXING === 'true';
+
 type PageMetaInput = {
   title: string;
   description: string;
